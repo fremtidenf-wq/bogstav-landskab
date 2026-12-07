@@ -1,0 +1,38 @@
+{
+  "name": "Bogstav-Landskab (4-6 år)",
+  "short_name": "BogstavSpil",
+  "description": "Dansk 3D-ordjagt hvor man vipper landskabet og ruller kuglen til bogstaverne.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#6ec3f7",
+  "theme_color": "#6ec3f7",
+  "lang": "da-DK",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

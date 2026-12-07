@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#6ec3f7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Bogstav-Landskab — 3D Ordjagt (4–6 år)</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.min.js",
+      "three/addons/": "./vendor/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Venlig påmindelse hvis telefonen holdes på højkant (portræt) -->
+  <div id="rotate-hint" class="rotate-hint hidden">
+    📱 Drej gerne telefonen på langs for det bedste udsyn
+  </div>
+
+  <!-- Top-left stjerne-tæller -->
+  <div id="hud-left" class="hud-panel hidden">
+    <div id="star-badge" title="Antal stavede ord">
+      <span class="star-icon">⭐</span>
+      <span id="words-completed-count">0</span>
+      <span class="star-label">ord</span>
+    </div>
+    <div id="tilt-indicator" title="Viser hvordan spillepladen vipper">
+      <div id="tilt-dot"></div>
+    </div>
+  </div>
+
+  <!-- Top-right børne- og forældrekontroller -->
+  <div id="hud-right" class="hud-panel hidden">
+    <button id="btn-repeat-word" class="hud-btn primary-pill" title="Hør ordet på himlen igen">
+      🔊 <span>Hør ordet</span>
+    </button>
+    <button id="btn-zoom" class="hud-btn zoom-pill" title="Skift kamera-zoom (Tæt på bolden / Ekstra tæt / Overblik)">
+      🔍 <span id="zoom-label">Tæt</span>
+    </button>
+    <button id="btn-calibrate" class="hud-btn calibrate-pill hidden" title="Sæt telefonens nuværende vinkel som vandret">
+      🎯 <span>Nulstil vinkel</span>
+    </button>
+    <button id="btn-pause" class="hud-btn" title="Hold pause / nulstil vip">
+      ⏸ <span id="pause-label">Pause</span>
+    </button>
+    <button id="btn-skip-word" class="hud-btn" title="Hop til næste ord">
+      ⏭ <span>Nyt ord</span>
+    </button>
+    <div class="sensitivity-box" title="Juster hvor meget vip der skal til">
+      <label for="sensitivity-slider">Vip:</label>
+      <input id="sensitivity-slider" type="range" min="0.5" max="1.8" step="0.1" value="1.0" />
+    </div>
+  </div>
+
+  <!-- Bogstav-kort når et rigtigt bogstav rammes -->
+  <div id="discovery-card" class="discovery-card hidden" aria-live="polite">
+    <div id="discovery-letter" class="discovery-letter">F</div>
+    <div class="discovery-details">
+      <div id="discovery-icon" class="discovery-icon">🐑</div>
+      <div class="discovery-text">
+        <span id="discovery-category" class="discovery-category">Dyr</span>
+        <strong id="discovery-word" class="discovery-word">Får</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lille besked ved forkert bogstav, kalibrering eller pause -->
+  <div id="feedback-banner" class="feedback-banner hidden" aria-live="polite"></div>
+
+  <!-- Startskærm (aktiverer dansk tale, fuldskærm, skærmlås & vinkelsensor) -->
+  <div id="start-overlay" class="overlay">
+    <div class="welcome-card">
+      <div class="welcome-badge">Dansk 3D-ordspil · 4–6 år</div>
+      <h1>Bogstav-Landskab</h1>
+      <p id="welcome-description" class="welcome-text">
+        Kig op på himlen for at se ordet, I skal stave!<br />
+        Vip spillepladen og rul kuglen ned i bogstavernes små lavninger i <strong>den rigtige rækkefølge</strong>.
+      </p>
+      <div id="controls-hint-desktop" class="controls-hint">
+        <span>🖱️ Bevæg mus / touchpad = Vip pladen</span>
+        <span>␣ Mellemrum = Pause / Vandret plade</span>
+      </div>
+      <div id="controls-hint-mobile" class="controls-hint hidden">
+        <span>📱 Hold telefonen på langs i en rar vinkel</span>
+        <span>🎯 Vip telefonen = Rul kuglen rundt</span>
+      </div>
+      <div class="welcome-actions">
+        <button id="btn-start-game" class="start-btn">
+          ▶ Start Ordjagten!
+        </button>
+        <button id="btn-install-pwa" class="install-pwa-btn hidden">
+          📲 Gem som App på telefonen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

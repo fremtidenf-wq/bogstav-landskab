@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#56ccf2"/>
+      <stop offset="100%" stop-color="#b8e994"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#78e08f"/>
+      <stop offset="100%" stop-color="#38ada9"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#sky)"/>
+  <ellipse cx="256" cy="128" rx="150" ry="52" fill="#ffffff" opacity="0.92"/>
+  <text x="256" y="146" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="68" fill="#1e3799">FAR</text>
+  <path d="M36 330 Q150 250 270 315 T476 295 L476 410 L36 410 Z" fill="url(#hill)"/>
+  <path d="M36 392 L476 392 L476 462 Q476 476 462 476 L50 476 Q36 476 36 462 Z" fill="#78472a"/>
+  <circle cx="192" cy="322" r="42" fill="#ff5252" stroke="#fff9c4" stroke-width="10"/>
+  <rect x="318" y="226" width="84" height="84" rx="20" fill="#ffd32a"/>
+  <text x="360" y="287" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="60" fill="#1e272e">F</text>
+</svg>

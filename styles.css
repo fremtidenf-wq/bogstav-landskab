@@ -1,0 +1,553 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+  font-family: "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+  background: linear-gradient(180deg, #6ec3f7 0%, #b8e6ff 42%, #e8f5e9 100%);
+  color: #1f2d3d;
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+}
+
+#canvas-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Påmindelse i portræt-tilstand på telefon */
+.rotate-hint {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  background: rgba(255, 248, 225, 0.96);
+  border: 2.5px solid #ffb300;
+  color: #4e342e;
+  font-size: 0.9rem;
+  font-weight: 800;
+  padding: 7px 16px;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* HUD Paneler med respekt for Pixel 10a kamera-udskæring (safe-area) */
+.hud-panel {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#hud-left {
+  left: max(18px, calc(env(safe-area-inset-left) + 12px));
+}
+
+#hud-right {
+  right: max(18px, calc(env(safe-area-inset-right) + 12px));
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+#star-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 3px solid #ffd54f;
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #2c3e50;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+.star-icon {
+  font-size: 1.4rem;
+}
+
+.star-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #5b6e82;
+}
+
+#tilt-indicator {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  border: 2.5px solid rgba(58, 110, 165, 0.35);
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+#tilt-indicator::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: rgba(58, 110, 165, 0.25);
+}
+
+#tilt-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: #ff7043;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  transition: transform 0.05s linear;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2.5px solid rgba(44, 62, 80, 0.16);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #243746;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.1);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.hud-btn:hover {
+  transform: translateY(-1px);
+  background: #ffffff;
+}
+
+.hud-btn:active {
+  transform: scale(0.96);
+}
+
+.hud-btn.primary-pill {
+  background: #fff9db;
+  border-color: #fbc02d;
+}
+
+.hud-btn.calibrate-pill {
+  background: #e8f5e9;
+  border-color: #43a047;
+  color: #1b5e20;
+}
+
+.hud-btn.zoom-pill {
+  background: #e3f2fd;
+  border-color: #42a5f5;
+  color: #0d47a1;
+}
+
+.hud-btn.paused-active {
+  background: #ffe0b2;
+  border-color: #fb8c00;
+}
+
+.sensitivity-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #3e5266;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.08);
+}
+
+.sensitivity-box input[type="range"] {
+  width: 72px;
+  accent-color: #2e7d32;
+  cursor: pointer;
+}
+
+/* Bogstav + Dyr/Værktøj/Frugt opdagelses-kort */
+.discovery-card {
+  position: fixed;
+  left: max(20px, calc(env(safe-area-inset-left) + 14px));
+  bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 4px solid #43a047;
+  border-radius: 24px;
+  padding: 14px 22px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+  animation: popInCard 0.32s cubic-bezier(0.22, 1.28, 0.42, 1);
+}
+
+@keyframes popInCard {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.discovery-letter {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #ffd54f, #ffb300);
+  color: #1f2d3d;
+  font-size: 2.3rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.14);
+}
+
+.discovery-details {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.discovery-icon {
+  font-size: 2.7rem;
+  line-height: 1;
+}
+
+.discovery-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.discovery-category {
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #2e7d32;
+}
+
+.discovery-word {
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: #1f2d3d;
+}
+
+/* Feedback-banner */
+.feedback-banner {
+  position: fixed;
+  bottom: max(22px, calc(env(safe-area-inset-bottom) + 10px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  padding: 11px 24px;
+  border-radius: 999px;
+  font-size: 1.12rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.95);
+  color: #263238;
+  border: 3px solid #90caf9;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.feedback-banner.wrong {
+  background: #fff3e0;
+  border-color: #ff8a65;
+  color: #bf360c;
+  animation: wobbleBanner 0.36s ease;
+}
+
+.feedback-banner.celebrate {
+  background: #fffde7;
+  border-color: #fdd835;
+  color: #2e7d32;
+  font-size: 1.3rem;
+}
+
+@keyframes wobbleBanner {
+  0%, 100% { transform: translateX(-50%) rotate(0deg); }
+  25% { transform: translateX(calc(-50% - 8px)) rotate(-2deg); }
+  75% { transform: translateX(calc(-50% + 8px)) rotate(2deg); }
+}
+
+/* Start-overlay */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(18, 46, 71, 0.38);
+  backdrop-filter: blur(4px);
+  padding: 16px;
+}
+
+.welcome-card {
+  max-width: 560px;
+  width: 100%;
+  background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+  border: 4px solid #ffd54f;
+  border-radius: 32px;
+  padding: 32px 34px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+}
+
+.welcome-badge {
+  display: inline-block;
+  background: #e3f2fd;
+  color: #1565c0;
+  font-weight: 800;
+  font-size: 0.9rem;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.welcome-card h1 {
+  font-size: 2.4rem;
+  font-weight: 900;
+  color: #1b4332;
+  margin-bottom: 10px;
+  letter-spacing: -0.02em;
+}
+
+.welcome-text {
+  font-size: 1.1rem;
+  line-height: 1.5;
+  color: #37474f;
+  margin-bottom: 18px;
+}
+
+.controls-hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.controls-hint span {
+  background: #f1f8e9;
+  border: 1.5px solid #c5e1a5;
+  color: #33691e;
+  font-size: 0.92rem;
+  font-weight: 700;
+  padding: 7px 13px;
+  border-radius: 999px;
+}
+
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.install-pwa-btn {
+  background: linear-gradient(180deg, #2196f3 0%, #1565c0 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 13px 24px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #0d47a1, 0 12px 22px rgba(21, 101, 192, 0.32);
+  transition: transform 0.12s ease;
+}
+
+.install-pwa-btn:active {
+  transform: translateY(3px);
+}
+
+.start-btn {
+  background: linear-gradient(180deg, #4caf50 0%, #2e7d32 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 16px 38px;
+  font-size: 1.35rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 0 #1b5e20, 0 14px 28px rgba(46, 125, 50, 0.38);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.start-btn:hover {
+  transform: translateY(-2px);
+}
+
+.start-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 4px 0 #1b5e20, 0 8px 16px rgba(46, 125, 50, 0.35);
+}
+
+/* Mobil liggende visning (fx Pixel 10a: ~800-915 x 360-412 CSS px) */
+@media (max-height: 500px), (max-width: 980px) {
+  .hud-panel {
+    top: max(8px, env(safe-area-inset-top));
+    gap: 6px;
+  }
+
+  /* Stabl knapperne lodret langs højre tommelfinger-kant så midten af himlen (målordet) er 100% fri */
+  #hud-right {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  #star-badge {
+    padding: 5px 11px;
+    font-size: 0.96rem;
+  }
+
+  #tilt-indicator {
+    width: 36px;
+    height: 36px;
+  }
+
+  .hud-btn {
+    min-height: 36px;
+    padding: 5px 12px;
+    font-size: 0.84rem;
+  }
+
+  .sensitivity-box {
+    min-height: 34px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+  }
+
+  .sensitivity-box input[type="range"] {
+    width: 52px;
+  }
+
+  .welcome-card {
+    max-width: 500px;
+    padding: 16px 22px;
+    border-radius: 24px;
+  }
+
+  .welcome-badge {
+    font-size: 0.78rem;
+    padding: 4px 11px;
+    margin-bottom: 6px;
+  }
+
+  .welcome-card h1 {
+    font-size: 1.65rem;
+    margin-bottom: 6px;
+  }
+
+  .welcome-text {
+    font-size: 0.94rem;
+    line-height: 1.38;
+    margin-bottom: 10px;
+  }
+
+  .controls-hint {
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+
+  .controls-hint span {
+    font-size: 0.8rem;
+    padding: 5px 10px;
+  }
+
+  .install-pwa-btn {
+    padding: 10px 20px;
+    font-size: 0.95rem;
+  }
+
+  .start-btn {
+    padding: 11px 28px;
+    font-size: 1.12rem;
+    box-shadow: 0 5px 0 #1b5e20, 0 10px 20px rgba(46, 125, 50, 0.35);
+  }
+
+  .discovery-card {
+    padding: 9px 15px;
+    gap: 11px;
+    border-radius: 18px;
+    bottom: 10px;
+  }
+
+  .discovery-letter {
+    width: 48px;
+    height: 48px;
+    font-size: 1.75rem;
+    border-radius: 13px;
+  }
+
+  .discovery-icon {
+    font-size: 2.05rem;
+  }
+
+  .discovery-word {
+    font-size: 1.22rem;
+  }
+
+  .feedback-banner {
+    bottom: 10px;
+    padding: 8px 18px;
+    font-size: 0.96rem;
+  }
+}
+
+/* Mobil portræt-visning (smal skærm) */
+@media (max-width: 600px) {
+  .sensitivity-box {
+    display: none;
+  }
+
+  .hud-btn span {
+    font-size: 0.85rem;
+  }
+}
